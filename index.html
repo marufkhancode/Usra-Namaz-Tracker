@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>نماز ٹریکر</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #1a7346;
+      --primary-dark: #145a36;
+      --jamaat: #1a7346;
+      --individual: #1976d2;
+      --missed: #c62828;
+      --border: #dfe5e1;
+      --text: #1f2924;
+      --muted: #5f6f67;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body {
+      padding:
+        max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(18px, 4.8vw, 22px);
+      margin: 0 0 4px;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 14px;
+      line-height: 1.4;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    select,
+    input[type="date"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      /* Prevents iOS Safari auto-zoom on focus */
+      background: #fff;
+      color: var(--text);
+    }
+
+    .prayer-row {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .prayer-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .toggle-btn {
+      min-height: 44px;
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text);
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .toggle-btn.active[data-val="جماعت"] {
+      background: var(--jamaat);
+      color: #fff;
+      border-color: var(--jamaat);
+    }
+
+    .toggle-btn.active[data-val="انفرادی"] {
+      background: var(--individual);
+      color: #fff;
+      border-color: var(--individual);
+    }
+
+    .toggle-btn.active[data-val="نہیں پڑھی"] {
+      background: var(--missed);
+      color: #fff;
+      border-color: var(--missed);
+    }
+
+    .save-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+      touch-action: manipulation;
+    }
+
+    .save-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .save-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 8px;
+      min-height: 20px;
+      color: var(--primary);
+    }
+
+    .summary-item {
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .bar-wrap {
+      display: flex;
+      height: 9px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e8ecea;
+    }
+
+    .bar-j {
+      background: var(--jamaat);
+    }
+
+    .bar-i {
+      background: var(--individual);
+    }
+
+    .bar-m {
+      background: var(--missed);
+    }
+
+    .counts {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 4px;
+    }
+
+    .matrix-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    table.matrix {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+      min-width: 520px;
+    }
+
+    table.matrix th,
+    table.matrix td {
+      border-bottom: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.matrix th {
+      background: #f0f4f2;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    table.matrix td.name-col,
+    table.matrix th.name-col {
+      position: sticky;
+      right: 0;
+      z-index: 2;
+      background: var(--card);
+      text-align: right;
+      white-space: nowrap;
+      padding-right: 8px;
+      padding-left: 10px;
+      border-left: 2px solid var(--border);
+      max-width: 165px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    table.matrix th.name-col {
+      background: #f0f4f2;
+      z-index: 3;
+    }
+
+    .pill-j {
+      display: inline-block;
+      background: #e6f4ec;
+      color: var(--jamaat);
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    .pill-i {
+      display: inline-block;
+      background: #e7f1fb;
+      color: var(--individual);
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    .pill-m {
+      display: inline-block;
+      background: #fdeaea;
+      color: var(--missed);
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    .pill-none {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 14px;
+        border-radius: 12px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      /* Stack Name & Date cleanly on narrow phones */
+      .toggle-btn {
+        font-size: 12px;
+        padding: 8px 4px;
+      }
+
+      table.matrix {
+        min-width: 440px;
+        font-size: 11px;
+      }
+
+      table.matrix td.name-col,
+      table.matrix th.name-col {
+        max-width: 132px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>🕌 أسرة نماز جائزہ </h1>
+      <p class="subtitle">ہر نماز کے لیے صرف ایک آپشن منتخب کریں</p>
+
+      <div class="controls">
+        <div>
+          <label for="memberSelect">نام</label>
+          <select id="memberSelect"></select>
+        </div>
+        <div>
+          <label for="dateInput">تاریخ</label>
+          <input type="date" id="dateInput">
+        </div>
+      </div>
+
+      <div id="prayerList"></div>
+
+      <button class="save-btn" id="saveBtn">محفوظ کریں</button>
+      <div class="status" id="statusMsg"></div>
+    </div>
+
+    <div class="card">
+      <h1>📊 آج کا گروپ خلاصہ</h1>
+      <p class="subtitle" id="summarySub">لوڈ ہو رہا ہے...</p>
+      <div id="summaryList"></div>
+      <div class="matrix-wrap" id="memberMatrix"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwBpMJoPkiJVtQLp8ooVwJATmgl3AML7qF_a7SI1J71Xp2Nvwf_2IfPW39awFhGDBc/exec';
+    const PRAYERS = [
+      { key: 'Fajr', label: '🌅 فجر' },
+      { key: 'Dhuhr', label: '☀️ ظہر' },
+      { key: 'Asr', label: '🌤️ عصر' },
+      { key: 'Maghrib', label: '🌇 مغرب' },
+      { key: 'Isha', label: '🌙 عشاء' }
+    ];
+    const OPTIONS = ['جماعت', 'انفرادی'];
+
+    let currentMembers = [];
+    let currentRecords = {};
+    let selectedPrayers = {};
+
+    function init() {
+      const prayerList = document.getElementById('prayerList');
+      prayerList.innerHTML = PRAYERS.map(p => `
+        <div class="prayer-row">
+          <div class="prayer-title">${p.label}</div>
+          <div class="toggle-group">
+            ${OPTIONS.map(opt => `
+              <button type="button" class="toggle-btn" data-prayer="${p.key}" data-val="${opt}">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prayer = btn.dataset.prayer;
+          const val = btn.dataset.val;
+          selectedPrayers[prayer] = selectedPrayers[prayer] === val ? '' : val;
+          renderToggles();
+        });
+      });
+
+      document.getElementById('memberSelect').addEventListener('change', loadMemberForm);
+      document.getElementById('dateInput').addEventListener('change', e => fetchData(e.target.value));
+      document.getElementById('saveBtn').addEventListener('click', saveData);
+
+      fetchData('');
+    }
+
+//     function fetchData(dateStr) {
+//       document.getElementById('statusMsg').textContent = '';
+//       google.script.run
+//         .withSuccessHandler(data => {
+//           currentMembers = data.members;
+//           currentRecords = data.records;
+//           document.getElementById('dateInput').value = data.date;
+
+//           const select = document.getElementById('memberSelect');
+//           const prevMember = select.value;
+//       if (select.options.length === 0) {
+//   select.innerHTML = `<option value="">-- نام منتخب کریں --</option>` +
+//     currentMembers.map(m => `<option value="${m}">${m}</option>`).join('');
+// }
+//           if (prevMember && currentMembers.includes(prevMember)) {
+//             select.value = prevMember;
+//           }
+
+//           loadMemberForm();
+//           renderSummary();
+//         })
+//         .getInitialData(dateStr);
+//     }
+
+async function fetchData(dateStr) {
+  document.getElementById('statusMsg').textContent = 'لوڈ ہو رہا ہے...';
+  try {
+    const url = dateStr
+      ? `${API_URL}?date=${encodeURIComponent(dateStr)}`
+      : API_URL;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    currentMembers = data.members;
+    currentRecords = data.records;
+    document.getElementById('dateInput').value = data.date;
+
+    const select = document.getElementById('memberSelect');
+    const prevMember = select.value;
+    if (select.options.length === 0) {
+      select.innerHTML = `<option value="">-- نام منتخب کریں --</option>` +
+        currentMembers.map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+    if (prevMember && currentMembers.includes(prevMember)) {
+      select.value = prevMember;
+    }
+
+    loadMemberForm();
+    renderSummary();
+    document.getElementById('statusMsg').textContent = '';
+  } catch (err) {
+    document.getElementById('statusMsg').textContent = '❌ لوڈ کرنے میں خرابی: ' + err.message;
+  }
+}
+
+    function loadMemberForm() {
+      const name = document.getElementById('memberSelect').value;
+      const existing = currentRecords[name] || {};
+      selectedPrayers = {
+        Fajr: existing.Fajr || '',
+        Dhuhr: existing.Dhuhr || '',
+        Asr: existing.Asr || '',
+        Maghrib: existing.Maghrib || '',
+        Isha: existing.Isha || ''
+      };
+      renderToggles();
+    }
+
+    function renderToggles() {
+      document.querySelectorAll('.toggle-btn').forEach(btn => {
+        const prayer = btn.dataset.prayer;
+        btn.classList.toggle('active', selectedPrayers[prayer] === btn.dataset.val);
+      });
+    }
+
+function resetForm() {
+  document.getElementById('memberSelect').value = '';
+  selectedPrayers = {
+    Fajr: '',
+    Dhuhr: '',
+    Asr: '',
+    Maghrib: '',
+    Isha: ''
+  };
+  renderToggles();
+}
+
+async function saveData() {
+  const btn = document.getElementById('saveBtn');
+  const status = document.getElementById('statusMsg');
+  const name = document.getElementById('memberSelect').value;
+  const date = document.getElementById('dateInput').value;
+
+  if (!name) {
+    status.textContent = '⚠️ براہ کرم پہلے نام منتخب کریں۔';
+    return;
+  }
+
+  btn.disabled = true;
+  status.textContent = 'محفوظ ہو رہا ہے...';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight
+      body: JSON.stringify({ date, name, prayers: selectedPrayers })
+    });
+    const result = await res.json();
+    if (!result.ok) throw new Error(result.error || 'Save failed');
+
+    currentRecords = result.records;
+    renderSummary();
+    resetForm();
+    btn.disabled = false;
+    status.textContent = '✅ کامیابی سے محفوظ ہو گیا!';
+    setTimeout(() => { status.textContent = ''; }, 3000);
+  } catch (err) {
+    btn.disabled = false;
+    status.textContent = '❌ خرابی: ' + err.message;
+  }
+}
+
+// function saveData() {
+//   const btn = document.getElementById('saveBtn');
+//   const status = document.getElementById('statusMsg');
+//   const name = document.getElementById('memberSelect').value;
+//   const date = document.getElementById('dateInput').value;
+
+//   if (!name) {
+//     status.textContent = '⚠️ براہ کرم پہلے نام منتخب کریں۔';
+//     return;
+//   }
+
+//   btn.disabled = true;
+//   status.textContent = 'محفوظ ہو رہا ہے...';
+
+//   google.script.run
+//     .withSuccessHandler(updatedRecords => {
+//       currentRecords = updatedRecords;
+//       renderSummary();
+//       resetForm(); // Clears dropdown and all selected prayer buttons
+//       btn.disabled = false;
+//       status.textContent = '✅ کامیابی سے محفوظ ہو گیا!';
+//       setTimeout(() => { status.textContent = ''; }, 3000);
+//     })
+//     .withFailureHandler(err => {
+//       btn.disabled = false;
+//       status.textContent = '❌ خرابی: ' + err.message;
+//     })
+//     .savePrayerRecord({ date, name, prayers: selectedPrayers });
+// }
+
+ function renderSummary() {
+  const totalMembers = currentMembers.length || 1;
+  const submittedCount = Object.keys(currentRecords).length;
+  document.getElementById('summarySub').textContent =
+    `${submittedCount} / ${currentMembers.length} افراد نے انٹری کر لی ہے`;
+
+  const summaryList = document.getElementById('summaryList');
+  summaryList.innerHTML = PRAYERS.map(p => {
+    let j = 0, i = 0, m = 0;
+    Object.values(currentRecords).forEach(rec => {
+      if (rec[p.key] === 'جماعت') j++;
+      else if (rec[p.key] === 'انفرادی') i++;
+    });
+    const jPct = (j / totalMembers) * 100;
+    const iPct = (i / totalMembers) * 100;
+    const mPct = (m / totalMembers) * 100;
+
+    return `
+      <div class="summary-item">
+        <div class="summary-head">
+          <span>${p.label}</span>
+          <span>${j + i + m}/${currentMembers.length}</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-j" style="width:${jPct}%"></div>
+          <div class="bar-i" style="width:${iPct}%"></div>
+        </div>
+        <div class="counts">
+          <span>🟢 جماعت: ${j}</span>
+          <span>🔵 انفرادی: ${i}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+const statusBadge = (val) => {
+  if (val === 'جماعت') return `<span class="pill-j" title="جماعت">جماعت</span>`;
+  if (val === 'انفرادی') return `<span class="pill-i" title="انفرادی">انفرادی</span>`;
+  return `<span class="pill-none">—</span>`;
+};
+  const rowsHtml = currentMembers.map(member => {
+    const rec = currentRecords[member];
+    if (!rec) {
+      return `
+        <tr>
+          <td class="name-col">${member}</td>
+          <td colspan="5"><span class="pill-none">ابھی انٹری نہیں ہوئی</span></td>
+        </tr>
+      `;
+    }
+    return `
+      <tr>
+        <td class="name-col">${member}</td>
+        <td>${statusBadge(rec.Fajr)}</td>
+        <td>${statusBadge(rec.Dhuhr)}</td>
+        <td>${statusBadge(rec.Asr)}</td>
+        <td>${statusBadge(rec.Maghrib)}</td>
+        <td>${statusBadge(rec.Isha)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('memberMatrix').innerHTML = `
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th class="name-col">نام</th>
+          <th>فجر</th>
+          <th>ظہر</th>
+          <th>عصر</th>
+          <th>مغرب</th>
+          <th>عشاء</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+}
+
+    init();
+  </script>
+</body>
+
+</html>
