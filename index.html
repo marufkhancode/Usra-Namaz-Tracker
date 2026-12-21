@@ -309,6 +309,16 @@
       white-space: nowrap;
     }
 
+    .footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 18px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  direction: ltr;
+}
+
     @media (max-width: 520px) {
       .card {
         padding: 14px;
@@ -368,7 +378,9 @@
       <div class="matrix-wrap" id="memberMatrix"></div>
     </div>
   </div>
-
+<footer class="footer">
+  &copy; 2026 Usra Namaz Tracker &bull; Created with ❤️ by <strong>Maruf Khan</strong>
+</footer>
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwBpMJoPkiJVtQLp8ooVwJATmgl3AML7qF_a7SI1J71Xp2Nvwf_2IfPW39awFhGDBc/exec';
     const PRAYERS = [
