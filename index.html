@@ -426,11 +426,31 @@
       });
 
       document.getElementById('memberSelect').addEventListener('change', loadMemberForm);
-      document.getElementById('dateInput').addEventListener('change', e => fetchData(e.target.value));
+     const dateInput = document.getElementById('dateInput');
+const todayStr = getTodayKarachi();
+dateInput.max = todayStr;
+
+dateInput.addEventListener('change', e => {
+  if (e.target.value > todayStr) {
+    alert('Future dates are not allowed.');
+    e.target.value = todayStr;
+  }
+  fetchData(e.target.value);
+});
       document.getElementById('saveBtn').addEventListener('click', saveData);
 
       fetchData('');
     }
+
+        // Get today's date in YYYY-MM-DD (matching Asia/Karachi timezone)
+function getTodayKarachi() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date());
+}
 
 //     function fetchData(dateStr) {
 //       document.getElementById('statusMsg').textContent = '';
