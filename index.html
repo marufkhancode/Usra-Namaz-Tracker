@@ -550,6 +550,15 @@ async function saveData() {
     return;
   }
 
+  // Check if all 5 prayers are selected
+  const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  const missing = prayers.filter(p => !selectedPrayers[p]);
+
+  if (missing.length > 0) {
+    status.textContent = '⚠️ براہ کرم تمام پانچوں نمازوں کا انتخاب کریں۔';
+    return;
+  }
+
   btn.disabled = true;
   status.textContent = 'محفوظ ہو رہا ہے...';
 
