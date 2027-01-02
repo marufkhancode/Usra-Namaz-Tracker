@@ -619,11 +619,12 @@ const statusBadge = (val) => {
         </tr>
       `;
     }
-    return `
-      <tr>
-        <td class="name-col">${member}</td>
-      </tr>
-    `;
+   return `
+    <tr>
+      <td class="name-col">${member}</td>
+      <td><span class="pill-j">انٹری ہو گئی ہے</span></td>
+    </tr>
+  `;
   }).join('');
 
   document.getElementById('memberMatrix').innerHTML = `
