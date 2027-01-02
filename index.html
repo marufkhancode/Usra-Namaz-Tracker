@@ -615,7 +615,7 @@ const statusBadge = (val) => {
       return `
         <tr>
           <td class="name-col">${member}</td>
-          <td colspan="5"><span class="pill-none">ابھی انٹری نہیں ہوئی</span></td>
+          <td ><span class="pill-none">ابھی انٹری نہیں ہوئی</span></td>
         </tr>
       `;
     }
@@ -631,7 +631,8 @@ const statusBadge = (val) => {
     <table class="matrix">
       <thead>
         <tr>
-          <th class="name-col">نام</th>
+          <th class="name-col">Name</th>
+          <th class="name-col">Status</th>
         </tr>
       </thead>
       <tbody>${rowsHtml}</tbody>
